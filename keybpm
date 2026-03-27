@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+import sys
+import argparse
+import urllib.request
+import urllib.parse
+import json
+
+def search(query):
+    url = "https://api.tunebat.com/api/tracks/search?" + urllib.parse.urlencode({"term": query})
+    req = urllib.request.Request(url, headers={
+        "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36",
+        "Accept": "application/json",
+        "Origin": "https://tunebat.com",
+        "Referer": "https://tunebat.com/",
+    })
+    with urllib.request.urlopen(req, timeout=10) as resp:
+        return json.loads(resp.read())
+
+def main():
+    parser = argparse.ArgumentParser(description="Look up the key and BPM of any song.")
+    parser.add_argument("query", nargs="+", help="search query (e.g. 'radiohead creep')")
+    parser.add_argument("-1", "--first", action="store_true", help="show only the top result")
+    parser.add_argument("-j", "--json", action="store_true", help="output as JSON")
+    args = parser.parse_args()
+
+    query = " ".join(args.query)
+    try:
+        data = search(query)
+    except Exception as e:
+        print(f"Error: {e}", file=sys.stderr)
+        sys.exit(1)
+
+    tracks = data.get("data", {}).get("items", [])
+    if not tracks:
+        print("No results found.")
+        sys.exit(1)
+
+    limit = 1 if args.first else 10
+    results = []
+    for t in tracks[:limit]:
+        artists = ", ".join(t.get("as", [])) or "?"
+        name = t.get("n", "?")
+        key = t.get("k", "?")
+        bpm = t.get("b", "?")
+        if isinstance(bpm, float) and bpm == int(bpm):
+            bpm = int(bpm)
+        results.append({"artist": artists, "title": name, "key": key, "bpm": bpm})
+
+    if args.json:
+        print(json.dumps(results[0] if args.first else results, indent=2))
+    else:
+        for r in results:
+            print(f"  {r['artist']} - {r['title']}  |  Key: {r['key']}  |  BPM: {r['bpm']}")
+
+if __name__ == "__main__":
+    main()
