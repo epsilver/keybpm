@@ -56,8 +56,15 @@ def main():
     if args.json:
         print(json.dumps(results[0] if args.first else results, indent=2))
     else:
+        aw = max(len(r["artist"]) for r in results)
+        tw = max(len(r["title"]) for r in results)
+        kw = max(len(str(r["key"])) for r in results)
+        bw = max(len(str(r["bpm"])) for r in results)
+        hdr = f"  {'Artist':<{aw}}  {'Title':<{tw}}  {'Key':<{kw}}  {'BPM':>{bw}}"
+        print(hdr)
+        print("  " + "-" * (len(hdr) - 2))
         for r in results:
-            print(f"  {r['artist']} - {r['title']}  |  Key: {r['key']}  |  BPM: {r['bpm']}")
+            print(f"  {r['artist']:<{aw}}  {r['title']:<{tw}}  {r['key']:<{kw}}  {str(r['bpm']):>{bw}}")
 
 if __name__ == "__main__":
     main()
