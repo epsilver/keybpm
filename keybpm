@@ -17,8 +17,15 @@ def search(query):
         return json.loads(resp.read())
 
 def main():
-    parser = argparse.ArgumentParser(description="Look up the key and BPM of any song.")
-    parser.add_argument("query", nargs="+", help="search query (e.g. 'radiohead creep')")
+    parser = argparse.ArgumentParser(
+        description="Look up the key and BPM of any song.",
+        epilog="examples:\n"
+               "  keybpm daft punk get lucky\n"
+               "  keybpm tame impala -1\n"
+               "  keybpm tyler the creator -1 --json",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    parser.add_argument("query", nargs="+", help="artist, song title, or both")
     parser.add_argument("-1", "--first", action="store_true", help="show only the top result")
     parser.add_argument("-j", "--json", action="store_true", help="output as JSON")
     args = parser.parse_args()
